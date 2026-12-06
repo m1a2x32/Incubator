@@ -1,0 +1,10 @@
+# Keep native builds/tests as the default. Choose a Pi target explicitly.
+[target.aarch64-unknown-linux-gnu]
+linker = "aarch64-linux-gnu-gcc"
+
+[target.armv7-unknown-linux-gnueabihf]
+linker = "arm-linux-gnueabihf-gcc"
+
+[alias]
+pi = "build --release --target aarch64-unknown-linux-gnu -p incubator-cli"
+pi32 = "build --release --target armv7-unknown-linux-gnueabihf -p incubator-cli"

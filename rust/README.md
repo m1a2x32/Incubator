@@ -45,9 +45,7 @@ command may need bind-mount ownership adjustments if your host UID differs
 from the image user's UID. VS Code Dev Containers handles UID mapping on
 supported Linux hosts.
 
-Mock tests require no HAT or I2C device. A build on an x86-64 laptop is not a
-Pi-compatible binary: build natively on the Pi or configure a separate ARM
-cross-compilation target later. I2C access on the actual Pi requires the
+Mock tests require no HAT or I2C device. I2C access on the actual Pi requires the
 host's I2C interface and permissions; no host USB/I2C devices are mounted by
 default. The prior STM32 container configuration remains in Git history.
 
@@ -60,6 +58,39 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo build --release
 ```
+
+## Cross-compile for Raspberry Pi Zero 2 W
+
+Rebuild the Dev Container after changing its Dockerfile. All cross-linkers,
+target standard libraries and target libc development files are included.
+From the `rust/` directory inside the container:
+
+```sh
+cargo pi     # 64-bit Raspberry Pi OS (primary target)
+cargo pi32   # 32-bit Raspberry Pi OS (optional target)
+```
+
+The aliases select the target explicitly; ordinary cargo test remains native.
+The resulting binaries are under
+`target/aarch64-unknown-linux-gnu/release/incubator-cli` and
+`target/armv7-unknown-linux-gnueabihf/release/incubator-cli`.
+
+Check the Pi's userspace architecture and libc before choosing a binary:
+```sh
+dpkg --print-architecture
+getconf GNU_LIBC_VERSION
+```
+Choose arm64 or armhf respectively. The GNU targets are dynamically linked;
+the container uses Debian Bookworm (glibc 2.36). Use Raspberry Pi OS Bookworm
+or newer with the matching architecture; older systems are not supported
+by this build configuration. Transfer the matching binary with SCP, e.g.:
+```sh
+scp target/aarch64-unknown-linux-gnu/release/incubator-cli user@pi:~/
+```
+Replace user and pi with your actual SSH login and hostname. On the Pi run
+`./incubator-cli /dev/i2c-1 0 info` before any actuator writes. Docker and Rust
+are not required on the Pi. Cross-builds verify compilation and linking, not
+hardware behavior.
 
 ## Commission on Pi
 
