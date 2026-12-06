@@ -1,29 +1,9 @@
-FROM debian
+FROM mcr.microsoft.com/devcontainers/rust:1-bookworm
 
-ENV TZ=America/New_York \
-    DEBIAN_FRONTEND=noninteractive
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends i2c-tools pkg-config \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y \
-    git \
-    build-essential \
-    cmake \
-    ffmpeg \
-    libsm6 \
-    libxext6 \
-    libtool \
-    pkg-config \
-    libusb-1.0-0-dev \
-    lm4flash \
-    automake \
-    libncurses-dev \
-    gcc-arm-none-eabi \
-    libnewlib-arm-none-eabi \
-    libstdc++-arm-none-eabi-newlib \
-    gdb-multiarch \
-    stlink-tools \
-    openocd \
-    usbip \
-    usbutils \
-    ninja-build \
-    hwdata && \
-    rm -rf /var/lib/apt/lists/*
+USER vscode
+RUN rustup component add rustfmt clippy

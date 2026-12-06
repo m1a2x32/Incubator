@@ -13,6 +13,44 @@ No vendor library or kernel module is required beyond Linux's standard I2C
 support. The vendor repository is a protocol reference:
 https://github.com/SequentMicrosystems/ioplus-rpi
 
+## Development container
+
+The repository's default Dev Container is now the Rust environment (Debian
+Bookworm, Rust/Cargo, rustfmt, Clippy, rust-analyzer, and i2c-tools).
+No host Rust toolchain or C compiler is needed.
+
+With Docker running and VS Code plus the Dev Containers extension installed:
+
+1. Open the repository root in VS Code, not the rust subdirectory.
+2. Run **Dev Containers: Reopen in Container** from the command palette.
+3. In the integrated terminal, run:
+
+```sh
+cd rust
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build --release
+```
+
+Alternatively, from the repository root in a POSIX shell (Docker only):
+
+```sh
+docker build -t incubator-dev .devcontainer
+docker run --rm -it --mount "type=bind,src=$PWD,dst=/workspace" \
+  -w /workspace/rust incubator-dev bash
+```
+
+The container runs as a non-root development user. On Linux, the plain Docker
+command may need bind-mount ownership adjustments if your host UID differs
+from the image user's UID. VS Code Dev Containers handles UID mapping on
+supported Linux hosts.
+
+Mock tests require no HAT or I2C device. A build on an x86-64 laptop is not a
+Pi-compatible binary: build natively on the Pi or configure a separate ARM
+cross-compilation target later. I2C access on the actual Pi requires the
+host's I2C interface and permissions; no host USB/I2C devices are mounted by
+default. The prior STM32 container configuration remains in Git history.
+
 ## Build and test
 
 From this directory:

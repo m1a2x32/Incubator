@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'rust/**'
+      - '.devcontainer/**'
       - '.github/workflows/rust-controller.yml'
   push:
     branches: [master]
     paths:
       - 'rust/**'
+      - '.devcontainer/**'
       - '.github/workflows/rust-controller.yml'
 permissions:
   contents: read
@@ -23,3 +25,25 @@ jobs:
       - run: cargo +stable test --workspace
       - run: cargo +stable clippy --workspace --all-targets -- -D warnings
       - run: cargo +stable build --release
+  devcontainer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build development image
+        run: docker build -t incubator-dev .devcontainer
+      - name: Test workspace inside development image
+        run: |
+          docker run --rm --init \
+            --mount "type=bind,src=$PWD,dst=/workspace,readonly" \
+            incubator-dev bash -ec '
+              rustc --version
+              cargo --version
+              rustfmt --version
+              cargo clippy --version
+              i2cdetect -V
+              cp -R /workspace/rust /tmp/incubator-rust
+              cd /tmp/incubator-rust
+              cargo test --workspace
+              cargo clippy --workspace --all-targets -- -D warnings
+              cargo build --release
+            '
