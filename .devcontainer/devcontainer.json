@@ -1,11 +1,27 @@
 {
-	"name": "ClosetController Dev Container",
-	"build": {
-		"dockerfile": "Dockerfile"
-	},
-	"runArgs": [
-		"--privileged"
-	],
-	"mounts": ["type=bind,source=/dev/bus/usb,target=/dev/bus/usb"],
-	"forwardPorts": [50000,50001,50002]
+  "name": "Incubator Rust",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "remoteUser": "vscode",
+  "init": true,
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer"
+      ],
+      "settings": {
+        "rust-analyzer.linkedProjects": [
+          "rust/Cargo.toml"
+        ],
+        "[rust]": {
+          "editor.formatOnSave": true,
+          "editor.defaultFormatter": "rust-lang.rust-analyzer"
+        },
+        "rust-analyzer.check.command": "clippy"
+      }
+    }
+  },
+  "postCreateCommand": "cargo fetch --manifest-path rust/Cargo.toml"
 }

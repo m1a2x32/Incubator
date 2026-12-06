@@ -1,0 +1,9 @@
+[package]
+name = "incubator-cli"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+sequent-hat = { path = "../sequent-hat" }
+linux-embedded-hal = { version = "0.4", default-features = false, features = ["i2c"] }
