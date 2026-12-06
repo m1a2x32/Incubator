@@ -1,0 +1,25 @@
+name: Rust controller
+on:
+  pull_request:
+    paths:
+      - 'rust/**'
+      - '.github/workflows/rust-controller.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'rust/**'
+      - '.github/workflows/rust-controller.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy
+      - run: cargo +stable test --workspace
+      - run: cargo +stable clippy --workspace --all-targets -- -D warnings
+      - run: cargo +stable build --release

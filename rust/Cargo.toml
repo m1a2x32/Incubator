@@ -1,0 +1,3 @@
+[workspace]
+members = ["sequent-hat", "incubator-cli"]
+resolver = "2"
